@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Sweet Surprise for Pichi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Pacifico&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #fdf8f6;
+            color: #4a403a;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .handwritten {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Interactive Elements Styles */
+        .lid {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: top;
+        }
+        .box-open .lid {
+            transform: rotateX(110deg) translateY(-20px);
+        }
+
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .message-enter {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .candle-flame {
+            animation: flicker 1.5s infinite alternate;
+        }
+        @keyframes flicker {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.95); }
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1e5e0; }
+        ::-webkit-scrollbar-thumb { background: #8b5e3c; border-radius: 4px; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#fff5f2]/95 backdrop-blur-sm border-b border-rose-100 shadow-sm py-3">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🍫</span>
+                <span class="font-bold text-xl text-[#5d4037]">LoveBytes | Pichi</span>
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-semibold text-[#8d6e63]">
+                <a href="#game" class="hover:text-[#5d4037] transition-colors">Catch Love</a>
+                <a href="#box" class="hover:text-[#5d4037] transition-colors">The Box</a>
+                <a href="#factory" class="hover:text-[#5d4037] transition-colors">Factory</a>
+                <a href="#chat" class="hover:text-[#5d4037] transition-colors">Our Story</a>
+            </div>
+            <button class="bg-[#e17055] text-white text-xs px-4 py-2 rounded-full font-bold shadow-md">Chocolate Day 2024</button>
+        </div>
+    </nav>
+
+    <!-- Intro Section -->
+    <header class="py-16 md:py-24 text-center px-4 bg-gradient-to-b from-[#fff5f2] to-[#fdf8f6]">
+        <div class="max-w-3xl mx-auto">
+            <span class="inline-block py-1 px-3 rounded-full bg-rose-100 text-rose-600 text-xs font-bold tracking-wider mb-4 uppercase">Specially for Pichi</span>
+            <h1 class="text-4xl md:text-6xl text-[#3e2723] mb-6 leading-tight">Digital Treats for<br><span class="text-rose-500">My Favorite Pichi</span></h1>
+            <p class="text-lg text-[#795548] mb-8 leading-relaxed">
+                Pichi, I've designed this interactive suite to show you that life is always sweeter when you're around. Explore each module and let the chocolates tell our story.
+            </p>
+            <div class="flex justify-center">
+                <a href="#game" class="bg-[#5d4037] text-white px-10 py-4 rounded-full font-bold hover:bg-[#3e2723] transition shadow-xl transform hover:-translate-y-1">Start the Experience</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 space-y-24 max-w-6xl">
+
+        <!-- 1. CATCH THE CHOCOLATE (GAME) -->
+        <section id="game" class="scroll-mt-24">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl text-[#5d4037] mb-3">1. Catch the Sweetness, Pichi</h2>
+                <p class="text-[#8d6e63] max-w-2xl mx-auto">
+                    Instructions: Use your mouse or finger to move the basket. Each chocolate you catch contains a reason why you're amazing! Catch 5 to see the big question.
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-rose-100 max-w-4xl mx-auto relative">
+                <div id="game-ui-overlay" class="absolute inset-0 bg-[#3e2723]/90 z-10 flex flex-col items-center justify-center text-white p-6 text-center">
+                    <h3 class="text-4xl mb-4 text-rose-300">Ready, Pichi?</h3>
+                    <p class="mb-8 text-lg">Let the treats fall into your heart!</p>
+                    <button id="start-game-btn" onclick="startGame()" class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg transform hover:scale-105 transition">Start Game</button>
+                </div>
+                
+                <div id="game-win-overlay" class="absolute inset-0 bg-[#fff5f2]/95 z-20 flex flex-col items-center justify-center text-center hidden p-6">
+                    <h3 class="text-4xl mb-4 text-[#5d4037] leading-tight">Will you be my forever chocolate, Pichi? 💝</h3>
+                    <div class="flex gap-4 mt-4">
+                        <button onclick="celebrate('Pichi')" class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-10 rounded-full shadow-lg transform hover:scale-110 transition">YES! ❤️</button>
+                        <button class="bg-gray-300 text-gray-500 font-bold py-3 px-10 rounded-full cursor-not-allowed">No 😢</button>
+                    </div>
+                </div>
+
+                <canvas id="catchCanvas" class="w-full h-[400px] bg-[#fffbf0] cursor-crosshair block"></canvas>
+                
+                <div class="bg-[#5d4037] text-white p-4 flex justify-between items-center">
+                    <div class="font-bold">Score for Pichi: <span id="score-display">0</span>/5</div>
+                    <div id="game-message" class="text-rose-200 italic h-6 text-sm transition-opacity"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. CHOCOLATE BOX SURPRISE -->
+        <section id="box" class="scroll-mt-24 bg-rose-50 rounded-[3rem] p-8 md:p-16">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="order-2 md:order-1 flex flex-col items-center">
+                    <div class="relative w-full max-w-xs group cursor-pointer" id="gift-box-container">
+                        <!-- Box Interior -->
+                        <div class="bg-[#3e2723] p-8 rounded-2xl shadow-2xl relative z-0" id="box-body">
+                            <div class="grid grid-cols-2 gap-6" id="chocolates-grid">
+                                <!-- JS Populated -->
+                            </div>
+                        </div>
+                        <!-- Box Lid -->
+                        <div id="box-lid" onclick="openBox()" class="absolute inset-0 bg-[#5d4037] rounded-2xl z-10 flex flex-col items-center justify-center lid shadow-xl border-4 border-[#8d6e63]">
+                            <div class="text-6xl mb-4">🎁</div>
+                            <p class="text-rose-100 font-bold tracking-widest uppercase text-xs">Tap for Pichi</p>
+                        </div>
+                    </div>
+                    <div id="final-box-message" class="hidden mt-8 text-center animate-bounce">
+                        <p class="text-xl font-bold text-[#5d4037] mb-6">I saved the sweetest one for Pichi... it's my heart ❤️</p>
+                        <div class="flex justify-center gap-4 relative h-16 w-full max-w-xs">
+                            <button class="bg-rose-500 text-white px-8 py-3 rounded-full shadow-lg font-bold hover:bg-rose-600 transition" onclick="celebrate('Pichi')">YES</button>
+                            <button id="runaway-btn" class="bg-gray-400 text-white px-8 py-3 rounded-full shadow-lg absolute right-0 transition-all font-bold">NO</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2">
+                    <h2 class="text-4xl text-[#5d4037] mb-6">2. Pichi's Gift Box</h2>
+                    <p class="text-[#795548] text-lg leading-relaxed mb-6">
+                        Every chocolate in this box is a memory. Tap the lid to open, then click on the individual chocolates to see the secret notes I've written for you.
+                    </p>
+                    <ul class="space-y-3 text-[#8d6e63]">
+                        <li class="flex items-center gap-2"><span>✨</span> Personalized for Pichi</li>
+                        <li class="flex items-center gap-2"><span>✨</span> Hidden surprises inside</li>
+                        <li class="flex items-center gap-2"><span>✨</span> A digital token of love</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MOOD SELECTOR -->
+        <section id="mood" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl text-[#5d4037] mb-3">3. Pichi's Flavor Palette</h2>
+                <p class="text-[#8d6e63]">What kind of chocolate are you today, Pichi?</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div onclick="selectMood('dark')" class="bg-white hover:bg-[#3e2723] hover:text-white group cursor-pointer p-10 rounded-3xl shadow-lg border border-gray-50 transition-all text-center">
+                    <div class="text-6xl mb-4 group-hover:scale-125 transition-transform">🍫</div>
+                    <h3 class="text-xl font-bold mb-2">Dark</h3>
+                    <p class="text-xs opacity-70">Intense & Sophisticated</p>
+                </div>
+                <div onclick="selectMood('milk')" class="bg-white hover:bg-[#8d6e63] hover:text-white group cursor-pointer p-10 rounded-3xl shadow-lg border border-gray-50 transition-all text-center">
+                    <div class="text-6xl mb-4 group-hover:scale-125 transition-transform">🍬</div>
+                    <h3 class="text-xl font-bold mb-2">Milk</h3>
+                    <p class="text-xs opacity-70">Classic & Comforting</p>
+                </div>
+                <div onclick="selectMood('berry')" class="bg-white hover:bg-rose-400 hover:text-white group cursor-pointer p-10 rounded-3xl shadow-lg border border-gray-50 transition-all text-center">
+                    <div class="text-6xl mb-4 group-hover:scale-125 transition-transform">🍓</div>
+                    <h3 class="text-xl font-bold mb-2">Berry</h3>
+                    <p class="text-xs opacity-70">Romantic & Sweet</p>
+                </div>
+            </div>
+
+            <div id="mood-result" class="hidden mt-10 max-w-xl mx-auto bg-rose-50 border-2 border-dashed border-rose-200 p-8 rounded-[2rem] text-center">
+                <p id="mood-text" class="text-xl text-[#5d4037] italic font-medium"></p>
+            </div>
+        </section>
+
+        <!-- 4. CHOCOLATE FACTORY -->
+        <section id="factory" class="scroll-mt-24 bg-white rounded-[3rem] shadow-xl overflow-hidden border border-gray-100">
+            <div class="bg-[#5d4037] p-8 text-center text-white">
+                <h2 class="text-3xl">4. The Pichi Custom Factory</h2>
+                <p class="text-rose-200 text-sm mt-2">Build a chocolate bar as unique as our bond.</p>
+            </div>
+            
+            <div class="p-8 md:p-12 grid lg:grid-cols-2 gap-16">
+                <div class="space-y-8">
+                    <div>
+                        <label class="block text-sm font-bold text-[#5d4037] mb-3">Select Shape for Pichi</label>
+                        <div class="flex gap-4">
+                            <button id="factory-shape-heart" onclick="setFactoryOption('shape', 'heart')" class="flex-1 py-4 border-2 border-rose-500 bg-rose-50 rounded-2xl font-bold transition">❤️ Heart</button>
+                            <button id="factory-shape-bar" onclick="setFactoryOption('shape', 'bar')" class="flex-1 py-4 border-2 border-gray-200 rounded-2xl font-bold transition">🍫 Bar</button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-[#5d4037] mb-3">Flavor Base</label>
+                        <select id="flavor-select" class="w-full p-4 rounded-2xl border-2 border-gray-100 outline-none focus:border-rose-300 bg-gray-50" onchange="updateChart()">
+                            <option value="milk">Milk (Sweet Pichi)</option>
+                            <option value="dark">Dark (Strong Pichi)</option>
+                            <option value="ruby">Ruby (Fruity Pichi)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-[#5d4037] mb-3">Extra Toppings</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center gap-2 p-3 bg-gray-50 rounded-xl cursor-pointer hover:bg-rose-50 transition">
+                                <input type="checkbox" class="topping-cb rounded text-rose-500" value="caramel" onchange="updateChart()">
+                                <span class="text-sm">🍯 Caramel Swirl</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 bg-gray-50 rounded-xl cursor-pointer hover:bg-rose-50 transition">
+                                <input type="checkbox" class="topping-cb rounded text-rose-500" value="love" onchange="updateChart()" checked>
+                                <span class="text-sm">💖 Pure Love</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button onclick="animateFactory()" class="w-full bg-[#5d4037] text-white py-5 rounded-2xl font-bold text-xl hover:bg-[#3e2723] transition shadow-lg transform hover:scale-[1.02]">
+                        Process Pichi's Order
+                    </button>
+                </div>
+
+                <div class="bg-gray-50 rounded-[2.5rem] p-8 flex flex-col items-center justify-center">
+                    <h3 class="text-[#5d4037] font-bold mb-6">Pichi's Love-Flavor Index</h3>
+                    <div class="chart-container">
+                        <canvas id="factoryChart"></canvas>
+                    </div>
+                    <div id="factory-result" class="mt-8 text-center text-rose-500 font-bold opacity-0 transition-opacity duration-500">
+                        "This bar is certified 100% Pichi-approved! 💝"
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. CHAT STORY -->
+        <section id="chat" class="scroll-mt-24">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-4xl text-[#5d4037] mb-6">5. A Message for Pichi</h2>
+                    <p class="text-[#795548] text-lg leading-relaxed mb-8">
+                        I couldn't find the perfect words, so I let the screen type them for me. Pichi, watch the chat to see what I was thinking today.
+                    </p>
+                    <button onclick="startChat()" class="inline-flex items-center gap-2 bg-white border-2 border-[#5d4037] text-[#5d4037] px-8 py-3 rounded-full font-bold hover:bg-[#5d4037] hover:text-white transition group">
+                        <span>▶</span> Play Our Story, Pichi
+                    </button>
+                </div>
+                
+                <div class="mx-auto w-full max-w-[320px] bg-white border-[10px] border-gray-900 rounded-[3rem] shadow-2xl overflow-hidden h-[550px] flex flex-col relative">
+                    <div class="bg-gray-100 p-4 border-b flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-rose-200 flex items-center justify-center text-rose-600 font-bold">P</div>
+                        <div>
+                            <div class="text-sm font-bold text-gray-800">Pichi ✨</div>
+                            <div class="text-[10px] text-green-500">Typing...</div>
+                        </div>
+                    </div>
+                    <div id="chat-area" class="flex-1 bg-[#e5ddd5] p-5 overflow-y-auto space-y-4 flex flex-col">
+                        <!-- Simulated Messages -->
+                    </div>
+                    <div class="p-4 bg-gray-50 border-t flex items-center gap-2">
+                        <div class="flex-1 h-10 bg-white rounded-full px-4 text-xs text-gray-400 flex items-center">Sweetest message...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. NIGHT MODE DATE -->
+        <section id="night" class="scroll-mt-24 rounded-[3rem] overflow-hidden shadow-2xl relative bg-[#262626] py-20 px-6 text-center">
+            <div class="relative z-10">
+                <h2 class="text-4xl text-rose-100 mb-4 handwritten">6. Pichi's Midnight Date</h2>
+                <p class="text-gray-400 mb-10 max-w-xl mx-auto italic text-lg leading-relaxed">
+                    "If we were sitting under the stars right now, Pichi... I'd give you the first bite of everything."
+                </p>
+
+                <div class="flex justify-center mb-12 gap-12">
+                    <div class="relative">
+                        <div class="w-4 h-10 bg-orange-400 rounded-full blur-[3px] candle-flame absolute -top-8 left-1/2 -translate-x-1/2"></div>
+                        <div class="w-10 h-16 bg-[#eee3d1] rounded-lg shadow-inner"></div>
+                    </div>
+                    <div class="relative">
+                        <div class="w-4 h-10 bg-orange-400 rounded-full blur-[3px] candle-flame absolute -top-8 left-1/2 -translate-x-1/2" style="animation-delay: 0.5s"></div>
+                        <div class="w-10 h-14 bg-[#eee3d1] rounded-lg shadow-inner mt-2"></div>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <canvas id="biteCanvas" width="300" height="300" class="mx-auto cursor-pointer rounded-xl transition hover:scale-105" onclick="takeBite()"></canvas>
+                    <p class="text-sm text-rose-300/40 mt-6 tracking-widest uppercase">Click the chocolate to take a bite, Pichi!</p>
+                </div>
+                
+                <button onclick="resetBite()" class="text-xs text-gray-600 hover:text-gray-400 underline transition">Reset Pichi's Bar</button>
+            </div>
+            
+            <div class="absolute inset-0 pointer-events-none opacity-10 bg-[radial-gradient(circle_at_center,_white_1px,_transparent_1px)] bg-[length:20px_20px]"></div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#3e2723] text-rose-100 py-16 text-center">
+        <div class="max-w-xl mx-auto px-4">
+            <p class="font-bold text-2xl mb-4 handwritten">LoveBytes for Pichi</p>
+            <p class="text-sm opacity-50 mb-8 italic">Every pixel crafted with love and chocolate in mind.</p>
+            <div class="flex justify-center gap-6 text-2xl">
+                <span>🍫</span><span>💖</span><span>🍬</span><span>✨</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. GAME LOGIC
+        const gameCanvas = document.getElementById('catchCanvas');
+        const gameCtx = gameCanvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score-display');
+        const gameMsg = document.getElementById('game-message');
+        
+        function resizeGameCanvas() {
+            const container = gameCanvas.parentElement;
+            if (container) gameCanvas.width = container.clientWidth;
+            gameCanvas.height = 400; 
+        }
+        window.addEventListener('resize', resizeGameCanvas);
+
+        let gameActive = false, score = 0, basket = { x: 0, width: 80, height: 40 }, items = [], animationId;
+        const messages = [
+            "You make life sweeter, Pichi!", 
+            "Life + Pichi = Perfect 🍫", 
+            "You're better than truffles!", 
+            "Almost caught my heart, Pichi...", 
+            "One final treat for Pichi!"
+        ];
+
+        gameCanvas.addEventListener('mousemove', (e) => {
+            const rect = gameCanvas.getBoundingClientRect();
+            basket.x = e.clientX - rect.left - basket.width / 2;
+        });
+
+        gameCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = gameCanvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            basket.x = touch.clientX - rect.left - basket.width / 2;
+        });
+
+        function startGame() {
+            document.getElementById('game-ui-overlay').classList.add('hidden');
+            score = 0; scoreDisplay.textContent = 0; items = []; gameActive = true;
+            resizeGameCanvas();
+            animateGame();
+            spawnItem();
+        }
+
+        function spawnItem() {
+            if (!gameActive) return;
+            items.push({ x: Math.random() * (gameCanvas.width - 40) + 20, y: -30, speed: 3.5, emoji: '🍫' });
+            setTimeout(spawnItem, 1100);
+        }
+
+        function animateGame() {
+            if (!gameActive) return;
+            gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+            
+            // Draw Basket
+            gameCtx.fillStyle = '#8d6e63';
+            gameCtx.beginPath();
+            if (gameCtx.roundRect) gameCtx.roundRect(basket.x, gameCanvas.height - 50, basket.width, basket.height, [0, 0, 15, 15]);
+            else gameCtx.rect(basket.x, gameCanvas.height - 50, basket.width, basket.height);
+            gameCtx.fill();
+            gameCtx.font = "24px Arial";
+            gameCtx.fillText("🧺", basket.x + 25, gameCanvas.height - 20);
+
+            for (let i = 0; i < items.length; i++) {
+                let item = items[i];
+                item.y += item.speed;
+                gameCtx.font = "30px Arial";
+                gameCtx.fillText(item.emoji, item.x, item.y);
+
+                if (item.y > gameCanvas.height - 60 && item.y < gameCanvas.height - 10 && item.x > basket.x - 20 && item.x < basket.x + basket.width) {
+                    items.splice(i, 1); i--; score++;
+                    scoreDisplay.textContent = score;
+                    gameMsg.textContent = messages[score-1] || "Amazing Pichi!";
+                    if (score >= 5) { 
+                        gameActive = false; 
+                        cancelAnimationFrame(animationId);
+                        document.getElementById('game-win-overlay').classList.remove('hidden'); 
+                    }
+                } else if (item.y > gameCanvas.height) { 
+                    items.splice(i, 1); i--; 
+                    gameMsg.textContent = "Don't drop it, Pichi! 😭"; 
+                }
+            }
+            animationId = requestAnimationFrame(animateGame);
+        }
+
+        // 2. BOX LOGIC
+        let boxOpened = false;
+        function openBox() {
+            if (boxOpened) return;
+            const lid = document.getElementById('box-lid');
+            const grid = document.getElementById('chocolates-grid');
+            document.getElementById('gift-box-container').classList.add('box-open');
+            
+            setTimeout(() => {
+                grid.innerHTML = '';
+                const contents = [
+                    {icon: '🍥', msg: "Sweet Pichi"}, 
+                    {icon: '🍘', msg: "Cute Pichi"}, 
+                    {icon: '🍫', msg: "My Pichi"}, 
+                    {icon: '❤️', msg: "Click me!", final: true}
+                ];
+                contents.forEach((c) => {
+                    const btn = document.createElement('div');
+                    btn.className = "bg-[#5d4037] h-16 w-16 rounded-full flex items-center justify-center text-2xl cursor-pointer hover:bg-rose-500 transition shadow-inner border border-[#8d6e63]";
+                    btn.innerHTML = c.icon;
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        btn.innerHTML = `<span class="text-[9px] text-white font-bold">${c.msg}</span>`;
+                        if(c.final) document.getElementById('final-box-message').classList.remove('hidden');
+                    };
+                    grid.appendChild(btn);
+                });
+                boxOpened = true;
+            }, 500);
+        }
+
+        const noBtn = document.getElementById('runaway-btn');
+        noBtn.addEventListener('mouseover', () => {
+            noBtn.style.transform = `translate(${Math.random()*150-75}px, ${Math.random()*150-75}px)`;
+        });
+
+        function celebrate(name) {
+            alert(`Pichi said YES! ❤️ Happy Chocolate Day, ${name}!`);
+        }
+
+        // 3. MOOD LOGIC
+        function selectMood(type) {
+            const res = document.getElementById('mood-result');
+            res.classList.remove('hidden');
+            let m = `Whatever chocolate you are today, Pichi... I like you 😳`;
+            if (type === 'dark') m = `Pichi, you're the sophisticated kind – strong, deep, and classy. 🍫`;
+            if (type === 'milk') m = `Pichi, you're the sweetest soul – soft, comforting, and loved by all. 🍬`;
+            if (type === 'berry') m = `Pichi, you're full of romance – a little fruity, a lot of fun, and totally cute. 🍓`;
+            document.getElementById('mood-text').innerText = m;
+        }
+
+        // 4. FACTORY LOGIC
+        let fChart;
+        let fState = { shape: 'heart' };
+        function setFactoryOption(type, val) {
+            if (type === 'shape') {
+                fState.shape = val;
+                document.getElementById('factory-shape-heart').className = val === 'heart' ? 'flex-1 py-4 border-2 border-rose-500 bg-rose-50 rounded-2xl font-bold transition' : 'flex-1 py-4 border-2 border-gray-100 rounded-2xl font-bold transition';
+                document.getElementById('factory-shape-bar').className = val === 'bar' ? 'flex-1 py-4 border-2 border-rose-500 bg-rose-50 rounded-2xl font-bold transition' : 'flex-1 py-4 border-2 border-gray-100 rounded-2xl font-bold transition';
+                updateChart();
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('factoryChart').getContext('2d');
+            fChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Sweetness', 'Romance', 'Crunch', 'Aesthetics', 'Intensity'],
+                    datasets: [{ data: [80, 90, 40, 95, 60], backgroundColor: 'rgba(225, 112, 85, 0.2)', borderColor: '#e17055', pointBackgroundColor: '#e17055' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { suggestedMin: 0, suggestedMax: 100 } } }
+            });
+        }
+
+        function updateChart() {
+            if(!fChart) return;
+            const flavor = document.getElementById('flavor-select').value;
+            const toppings = document.querySelectorAll('.topping-cb:checked');
+            let d = [70, fState.shape === 'heart' ? 100 : 70, 40, 90, 50];
+            if (flavor === 'dark') d[4] += 30;
+            if (flavor === 'ruby') d[3] += 10;
+            toppings.forEach(t => { if(t.value==='caramel') d[0]+=15; if(t.value==='love') d[1]=100; });
+            fChart.data.datasets[0].data = d;
+            fChart.update();
+        }
+
+        function animateFactory() {
+            const r = document.getElementById('factory-result');
+            r.style.opacity = 1;
+            setTimeout(() => r.style.opacity = 0, 3000);
+        }
+
+        // 5. CHAT LOGIC
+        const chatScript = [
+            "Hey Pichi... 👋",
+            "I bought some chocolate today.",
+            "But then I realized...",
+            "Life is incomplete without chocolate...",
+            "And me without Pichi. 🍫❤️"
+        ];
+        function startChat() {
+            const area = document.getElementById('chat-area');
+            area.innerHTML = '';
+            chatScript.forEach((msg, i) => {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.className = "bg-white p-3 rounded-2xl rounded-tl-none self-start text-sm shadow-sm message-enter max-w-[85%] text-gray-800";
+                    bubble.innerText = msg;
+                    area.appendChild(bubble);
+                    area.scrollTop = area.scrollHeight;
+                }, i * 1800);
+            });
+        }
+
+        // 6. BITE LOGIC
+        const bCanvas = document.getElementById('biteCanvas');
+        const bCtx = bCanvas.getContext('2d');
+        function drawWholeChocolate() {
+            bCtx.clearRect(0,0,300,300);
+            bCtx.fillStyle = '#3e2723';
+            bCtx.fillRect(50, 50, 200, 200);
+            bCtx.fillStyle = '#5d4037';
+            for(let i=0; i<3; i++) for(let j=0; j<3; j++) bCtx.fillRect(62+(i*65), 62+(j*65), 50, 50);
+        }
+        function takeBite() {
+            bCtx.globalCompositeOperation = 'destination-out';
+            bCtx.beginPath();
+            const angle = Math.random() * Math.PI * 2;
+            bCtx.arc(Math.random()*180+60, Math.random()*180+60, 40, 0, Math.PI * 2);
+            bCtx.fill();
+            bCtx.globalCompositeOperation = 'source-over';
+        }
+        function resetBite() { drawWholeChocolate(); }
+
+        // Final Init
+        window.onload = () => {
+            initChart();
+            drawWholeChocolate();
+            startChat();
+        };
+    </script>
+</body>
+</html>
